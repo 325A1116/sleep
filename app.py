@@ -71,7 +71,7 @@ def load_models():
 
 face_landmarker, hand_landmarker = load_models()
 
-# 判定ロジック
+# 判定
 def check_sleepiness(face_result, hand_result):
     warnings = []
     if not face_result.face_landmarks:
@@ -166,11 +166,11 @@ if b64_data and b64_data.startswith("data:image/jpeg;base64,"):
 st.markdown("### 📷 リアルタイムカメラ（プレビュー）")
 
 is_run_js = "true" if st.session_state.is_running else "false"
-play_beep_js = "true" if (st.session_state.is_running and st.session_state.danger_streak == alarm_streak_limit) else "false"
+play_beep_js = "true" if (st.session_state.is_running and st.session_state.danger_streak >= alarm_streak_limit) else "false"
 ms = int(interval_sec * 1000)
 current_shot = st.session_state.shot_count
 
-# コメント内に current_shot を埋め込むことで、毎回必ず新しいスクリプトとしてタイマーが起動する！
+# コメント内に current_shot を埋め込むことで、毎回必ず新しいスクリプトとしてタイマーが起動
 components.html(f"""
 <!-- shot_id: {current_shot} -->
 <div style="text-align:center;">
@@ -190,6 +190,9 @@ components.html(f"""
     if (playBeep) {{
         try {{
             const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            if (ctx.state === 'suspended') {{
+                await ctx.resume();
+            }}
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
             osc.type = 'sine';
